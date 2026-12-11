@@ -1,0 +1,19 @@
+{
+  "name": "deep-dig",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DEEP DIG - instant-play blocky 3D mining and trading game",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "package": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0"
+  }
+}

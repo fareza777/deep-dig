@@ -1,0 +1,302 @@
+const $ = (id) => document.getElementById(id);
+
+const fmt = (n) => Math.floor(n).toLocaleString('en-US');
+
+export class UI {
+  constructor() {
+    this.el = {
+      ui: $('ui'),
+      brandbar: $('brandbar'),
+      cashVal: $('cashVal'),
+      depthVal: $('depthVal'),
+      bestVal: $('bestVal'),
+      o2v: $('o2v'),
+      o2bar: $('o2bar'),
+      o2vTxt: $('o2vTxt'),
+      heatv: $('heatv'),
+      heatbar: $('heatbar'),
+      heatvTxt: $('heatvTxt'),
+      bagv: $('bagv'),
+      bagbar: $('bagbar'),
+      bagvTxt: $('bagvTxt'),
+      boostv: $('boostv'),
+      boostbar: $('boostbar'),
+      boostvTxt: $('boostvTxt'),
+      layerTag: $('layerTag'),
+      warnline: $('warnline'),
+      prompt: $('prompt'),
+      digwrap: $('digwrap'),
+      digbar: $('digbar'),
+      digpct: $('digpct'),
+      toasts: $('toasts'),
+      start: $('start'),
+      playBtn: $('playBtn'),
+      resetLink: $('resetLink'),
+      muteBtn: $('muteBtn'),
+      modal: $('modal'),
+      modalTitle: $('modalTitle'),
+      modalBody: $('modalBody'),
+      modalClose: $('modalClose'),
+      touchpad: $('touchpad'),
+      stick: $('stick'),
+      stickKnob: $('stickKnob'),
+      btnDig: $('btnDig'),
+      btnJump: $('btnJump'),
+      btnInteract: $('btnInteract'),
+      resumeHint: $('resumeHint'),
+      flash: $('flash'),
+    };
+
+    this.handlers = {};
+    this.isTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    if (new URLSearchParams(window.location.search).has('touch')) this.isTouch = true;
+    this.digHold = false;
+    this.jumpHold = false;
+    this.moveX = 0;
+    this.moveY = 0;
+    this.panelOpen = false;
+    this._cache = {};
+    this.el.ui.classList.add('hud-hidden');
+    this._bind();
+  }
+
+  _bind() {
+    this.el.playBtn.addEventListener('click', () => {
+      if (this.handlers.onPlay) this.handlers.onPlay();
+    });
+    this.el.resetLink.addEventListener('click', () => {
+      if (this.handlers.onReset) this.handlers.onReset();
+    });
+    this.el.muteBtn.addEventListener('click', () => {
+      if (this.handlers.onMute) this.handlers.onMute();
+    });
+    this.el.modalClose.addEventListener('click', () => {
+      if (this.handlers.onClosePanel) this.handlers.onClosePanel();
+    });
+    this.el.modal.addEventListener('click', (e) => {
+      if (e.target === this.el.modal) {
+        if (this.handlers.onClosePanel) this.handlers.onClosePanel();
+      }
+    });
+    this.el.modalBody.addEventListener('click', (e) => {
+      const buy = e.target.closest('[data-buy]');
+      if (buy) {
+        if (this.handlers.onBuy) this.handlers.onBuy(buy.dataset.buy);
+        return;
+      }
+      if (e.target.closest('#sellAll')) {
+        if (this.handlers.onSellAll) this.handlers.onSellAll();
+        return;
+      }
+      if (e.target.closest('#bonusAd')) {
+        if (this.handlers.onBonusAd) this.handlers.onBonusAd();
+        return;
+      }
+    });
+    this.el.prompt.addEventListener('click', () => {
+      if (this.el.prompt.classList.contains('clickable') && this.handlers.onInteract) this.handlers.onInteract();
+    });
+
+    // Virtual stick.
+    let stickId = null;
+    const moveStick = (e) => {
+      const rect = this.el.stick.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const max = rect.width * 0.36;
+      const len = Math.hypot(dx, dy);
+      if (len > max) {
+        dx = (dx / len) * max;
+        dy = (dy / len) * max;
+      }
+      this.el.stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      this.moveX = dx / max;
+      this.moveY = -dy / max;
+    };
+    const resetStick = () => {
+      stickId = null;
+      this.el.stickKnob.style.transform = 'translate(0px, 0px)';
+      this.moveX = 0;
+      this.moveY = 0;
+    };
+    this.el.stick.addEventListener('pointerdown', (e) => {
+      stickId = e.pointerId;
+      this.el.stick.setPointerCapture(e.pointerId);
+      moveStick(e);
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    this.el.stick.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== stickId) return;
+      moveStick(e);
+      e.preventDefault();
+    });
+    this.el.stick.addEventListener('pointerup', resetStick);
+    this.el.stick.addEventListener('pointercancel', resetStick);
+
+    const digDown = (e) => {
+      e.preventDefault();
+      this.digHold = true;
+    };
+    const digUp = (e) => {
+      if (e) e.preventDefault();
+      this.digHold = false;
+    };
+    this.el.btnDig.addEventListener('pointerdown', digDown);
+    this.el.btnDig.addEventListener('pointerup', digUp);
+    this.el.btnDig.addEventListener('pointercancel', digUp);
+    this.el.btnDig.addEventListener('pointerleave', digUp);
+
+    const jumpDown = (e) => {
+      e.preventDefault();
+      this.jumpHold = true;
+    };
+    const jumpUp = (e) => {
+      if (e) e.preventDefault();
+      this.jumpHold = false;
+    };
+    this.el.btnJump.addEventListener('pointerdown', jumpDown);
+    this.el.btnJump.addEventListener('pointerup', jumpUp);
+    this.el.btnJump.addEventListener('pointercancel', jumpUp);
+    this.el.btnJump.addEventListener('pointerleave', jumpUp);
+    this.el.btnInteract.addEventListener('click', () => {
+      if (this.handlers.onInteract) this.handlers.onInteract();
+    });
+
+    window.addEventListener('pointerup', () => {
+      this.digHold = false;
+      this.jumpHold = false;
+    });
+  }
+
+  bind(handlers) {
+    this.handlers = handlers;
+  }
+
+  setHudHidden(hidden) {
+    this.el.ui.classList.toggle('hud-hidden', hidden);
+  }
+
+  setMuteLabel(muted) {
+    this.el.muteBtn.textContent = this.isTouch ? (muted ? 'SFX OFF' : 'SFX ON') : muted ? 'MUTED' : 'SOUND ON';
+    this.el.muteBtn.classList.toggle('off', muted);
+  }
+
+  hideStart() {
+    this.el.start.classList.add('hide');
+    setTimeout(() => this.el.start.classList.add('hidden'), 320);
+    this.setHudHidden(false);
+    this.showTouch();
+  }
+
+  showTouch() {
+    this.el.touchpad.classList.toggle('hidden', !this.isTouch);
+  }
+
+  setHud(s) {
+    this._text('cash', this.el.cashVal, '$' + fmt(s.cash));
+    this._text('depth', this.el.depthVal, String(Math.floor(s.depth)));
+    this._text('best', this.el.bestVal, String(Math.floor(s.best)));
+
+    const o2p = Math.max(0, Math.min(100, s.o2Pct));
+    const heatp = Math.max(0, Math.min(100, s.heatPct));
+    const bagp = Math.max(0, Math.min(100, s.bagPct));
+    const boostp = Math.max(0, Math.min(100, s.boostPct));
+    this.el.o2bar.style.width = o2p + '%';
+    this.el.heatbar.style.width = heatp + '%';
+    this.el.bagbar.style.width = bagp + '%';
+    this.el.boostbar.style.width = boostp + '%';
+    this._text('o2txt', this.el.o2vTxt, Math.round(o2p) + '%');
+    this._text('heattxt', this.el.heatvTxt, Math.round(heatp) + '%');
+    this._text('bagtxt', this.el.bagvTxt, s.bagText);
+    this._text('boosttxt', this.el.boostvTxt, Math.round(boostp) + '%');
+    this.el.o2v.classList.toggle('warn', o2p <= 45 && o2p > 22);
+    this.el.o2v.classList.toggle('crit', o2p <= 22);
+    this.el.heatv.classList.toggle('warn', heatp >= 65 && heatp < 88);
+    this.el.heatv.classList.toggle('crit', heatp >= 88);
+    this.el.bagv.classList.toggle('crit', bagp >= 100);
+    this._text('layer', this.el.layerTag, s.layerName);
+    this.el.layerTag.style.color = s.layerTint;
+
+    let warn = '';
+    if (o2p <= 22) warn = 'OXYGEN LOW — RETURN TO THE SURFACE';
+    else if (heatp >= 88) warn = 'HEAT CRITICAL — GET OUT NOW';
+    else if (bagp >= 100) warn = 'BACKPACK FULL — GO TO THE WAREHOUSE';
+    else if (heatp >= 65) warn = 'HEAT RISING';
+    this.el.warnline.textContent = warn;
+    this.el.warnline.classList.toggle('hidden', !warn);
+  }
+
+  _text(key, el, value) {
+    if (this._cache[key] === value) return;
+    this._cache[key] = value;
+    el.textContent = value;
+  }
+
+  showDig(show) {
+    this.el.digwrap.classList.toggle('show', show);
+  }
+
+  setDig(pct) {
+    const p = Math.max(0, Math.min(100, pct));
+    this.el.digbar.style.width = p + '%';
+    this.el.digpct.textContent = Math.round(p) + '%';
+  }
+
+  setPrompt(html, clickable = false) {
+    if (!html) {
+      this.el.prompt.classList.remove('show', 'clickable');
+      this.el.btnInteract.classList.add('hidden');
+      return;
+    }
+    if (this._cache.prompt !== html) {
+      this._cache.prompt = html;
+      this.el.prompt.innerHTML = html;
+    }
+    this.el.prompt.classList.add('show');
+    this.el.prompt.classList.toggle('clickable', clickable);
+    if (this.isTouch && clickable) this.el.btnInteract.classList.remove('hidden');
+    else this.el.btnInteract.classList.add('hidden');
+  }
+
+  toast(text, type = '', ms = 2600) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = text;
+    this.el.toasts.appendChild(el);
+    while (this.el.toasts.children.length > 4) this.el.toasts.firstChild.remove();
+    setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 260);
+    }, ms);
+  }
+
+  flash(kind) {
+    this.el.flash.className = kind || '';
+  }
+
+  openModal(title, html) {
+    this.el.modalTitle.textContent = title;
+    this.el.modalBody.innerHTML = html;
+    this.el.modal.classList.remove('hidden');
+    this.panelOpen = true;
+    this.el.resumeHint.classList.add('hidden');
+  }
+
+  updateModal(html) {
+    this.el.modalBody.innerHTML = html;
+  }
+
+  closeModal() {
+    this.el.modal.classList.add('hidden');
+    this.panelOpen = false;
+  }
+
+  setResumeHint(show) {
+    this.el.resumeHint.classList.toggle('hidden', !show);
+  }
+}
+
+export { fmt };
