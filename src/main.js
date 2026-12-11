@@ -839,16 +839,12 @@ function frame(now) {
 
   const active = state.started && !state.paused;
 
-  input.moveX = clamp(
-    ((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + ui.moveX),
-    -1,
-    1
-  );
-  input.moveY = clamp(
-    ((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + ui.moveY),
-    -1,
-    1
-  );
+  input.moveX = active
+    ? clamp(((keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + ui.moveX), -1, 1)
+    : 0;
+  input.moveY = active
+    ? clamp(((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + ui.moveY), -1, 1)
+    : 0;
   input.jump = active && (Boolean(keys.Space) || ui.jumpHold);
   input.digging = active && (mouseDig || ui.digHold);
   input.boosting = false;

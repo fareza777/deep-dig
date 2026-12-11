@@ -221,6 +221,8 @@ export class Player {
     }
 
     // Safety: keep the miner inside the world.
+    this.pos.x = Math.max(-24, Math.min(38, this.pos.x));
+    this.pos.z = Math.max(-24, Math.min(36, this.pos.z));
     if (this.pos.y < -40) this.teleport(8, 0, 13.5);
 
     // Recharge fuel on the ground.
