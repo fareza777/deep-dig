@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f1722" />
-    <meta name="description" content="DEEP DIG - dig down, haul ore to your warehouse, sell it and upgrade your rig. Free instant-play 3D mining game." />
-    <title>DEEP DIG — Blocky Mining &amp; Trading</title>
+    <meta name="theme-color" content="#1b8cff" />
+    <meta name="description" content="DEEP DIG — dig down, scan for rare gems, haul ore to your warehouse, unlock deep sectors and upgrade your rig. Free instant-play 3D mining game." />
+    <title>DEEP DIG — Blocky 3D Mining &amp; Trading</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./src/style.css" />
     <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
@@ -15,40 +15,70 @@
 
     <div id="ui">
       <div id="brandbar">
-        <div id="brand"><span class="pick">⛏</span> DEEP DIG</div>
         <div class="stat" id="cashStat"><span class="lbl">CASH</span><span class="val" id="cashVal">$0</span></div>
         <div class="stat depth" id="depthStat">
           <span class="lbl">DEPTH</span>
           <span class="val"><b id="depthVal">0</b><i>m</i></span>
           <span class="sub">BEST <b id="bestVal">0</b>m</span>
         </div>
+        <div class="stat sectorChip" id="sectorChip"><span class="lbl">SECTOR</span><span class="val" id="sectorVal">VALLEY</span></div>
         <div class="grow"></div>
-        <button id="toolBtn" class="iconbtn tool" title="Tools and upgrades" aria-label="Open the upgrade bench">
+        <button id="toolBtn" class="iconbtn tool" title="Open Warehouse Hub (Tools, Upgrades, Sectors)" aria-label="Open Warehouse Hub">
           <span class="toolGlyph">⛏</span><span id="toolName">SHOVEL</span>
         </button>
         <button id="bagBtn" class="iconbtn bag" title="Backpack (I)" aria-label="Open backpack">
           <span class="bagGlyph">▤</span><span id="bagCount">0/20</span>
         </button>
-        <button id="muteBtn" class="iconbtn" title="Mute audio" aria-label="Mute audio">SOUND ON</button>
+        <button id="camBtn" class="iconbtn" title="Switch camera control (Pointer Lock / Right-Drag)" aria-label="Toggle camera control">LOOK: LOCK</button>
+        <button id="muteBtn" class="iconbtn" title="Mute audio (M)" aria-label="Mute audio">SOUND ON</button>
       </div>
 
+      <!-- Compact live Contract / Objective tracker -->
+      <div id="contractHud" class="hidden" title="Click to open Trading Counter">
+        <span class="chTag">CONTRACT</span>
+        <b id="contractHudTxt">—</b>
+        <span class="chProg" id="contractHudProg">0/0</span>
+      </div>
+
+      <!-- Overdrive timer badge (when rewarded ad boost is active) -->
+      <div id="overdriveHud" class="hidden">⚡ OVERDRIVE <b id="overdriveTxt">2:00</b></div>
+
+      <!-- Vein chain combo badge -->
+      <div id="comboBadge" class="hidden">VEIN CHAIN <b id="comboVal">×2</b></div>
+
+      <!-- Target block power-lock badge -->
+      <div id="lockBadge" class="hidden">NEED PICK POWER LV <b id="lockVal">2</b></div>
+
+      <!-- Streamlined Vitals (Heat & Fuel auto-collapse when idle!) -->
       <div id="vitals">
         <div class="vital" id="o2v">
           <div class="vhead"><span>OXYGEN</span><b id="o2vTxt">100%</b></div>
           <div class="bar"><i id="o2bar"></i></div>
         </div>
-        <div class="vital" id="heatv">
+        <div class="vital hidden" id="heatv">
           <div class="vhead"><span>HEAT</span><b id="heatvTxt">0%</b></div>
           <div class="bar"><i id="heatbar"></i></div>
         </div>
-        <div class="vital" id="bagv">
-          <div class="vhead"><span>BACKPACK</span><b id="bagvTxt">0 / 20</b></div>
-          <div class="bar"><i id="bagbar"></i></div>
-        </div>
-        <div class="vital" id="boostv">
+        <div class="vital hidden" id="boostv">
           <div class="vhead"><span>JET FUEL</span><b id="boostvTxt">100%</b></div>
           <div class="bar"><i id="boostbar"></i></div>
         </div>
+      </div>
+
+      <!-- Gadget Hotbar (Bottom-Center) -->
+      <div id="hotbar">
+        <button id="btnScan" class="hbtn" title="Pulse Scanner (Q) — Reveal nearby rare ore & caches">
+          <span class="hk">Q</span><span class="hi">◎</span><span class="hl" id="scanLbl">SCAN</span>
+        </button>
+        <button id="btnFlare" class="hbtn" title="Place Mining Flare (G) — Permanent tunnel light">
+          <span class="hk">G</span><span class="hi">☀</span><span class="hl" id="flareLbl">0</span>
+        </button>
+        <button id="btnCharge" class="hbtn" title="Place Blast Charge (X) — Carves 3×3×3 cavity">
+          <span class="hk">X</span><span class="hi">✦</span><span class="hl" id="chargeLbl">0</span>
+        </button>
+        <button id="btnWinch" class="hbtn hidden" title="Fast Winch (R) — Return straight to surface">
+          <span class="hk">R</span><span class="hi">▲</span><span class="hl">WINCH</span>
+        </button>
       </div>
 
       <div id="layerTag">SURFACE</div>
@@ -57,7 +87,7 @@
       <div id="prompt"></div>
 
       <div id="digwrap">
-        <div class="digrow"><span>DIGGING</span><div class="digbar"><i id="digbar"></i></div><b id="digpct">0%</b></div>
+        <div class="digrow"><span id="digName">DIGGING</span><div class="digbar"><i id="digbar"></i></div><b id="digpct">0%</b></div>
       </div>
 
       <div id="layerBanner"><b>TOPSOIL</b><span></span></div>
@@ -70,6 +100,7 @@
       <div id="touchpad" class="hidden">
         <div id="stick"><i id="stickKnob"></i></div>
         <div class="touchbtns">
+          <button id="btnAutoDig" class="tbtn small auto">AUTO</button>
           <button id="btnInteract" class="tbtn small hidden">USE</button>
           <button id="btnRope" class="tbtn small rope hidden">ROPE</button>
           <button id="btnJump" class="tbtn">JUMP</button>
@@ -81,29 +112,33 @@
         <div class="startInner">
           <div class="kicker">MINING &amp; TRADING CO.</div>
           <h1>DEEP <span>DIG</span></h1>
-          <p class="tag">One plot. Five layers. A warehouse full of ore.</p>
+          <p class="tag">Dig deep. Scan veins. Upgrade your rig across 3 rich sectors.</p>
           <button id="playBtn">PLAY</button>
           <div class="controls desk">
-            <span><b>WASD</b> move</span><span><b>MOUSE</b> look</span><span><b>HOLD CLICK</b> dig · hold longer = wider blast</span>
-            <span><b>SPACE</b> jump · hold = jet lift (fuel)</span><span><b>SHIFT</b> rope: slide down (free)</span>
-            <span><b>E</b> use</span><span><b>I</b> backpack</span><span><b>M</b> mute</span>
+            <span><b>WASD</b> move</span><span><b>MOUSE / R-DRAG</b> look</span><span><b>HOLD L-CLICK</b> dig &amp; blast</span>
+            <span><b>SPACE</b> jump / jet</span><span><b>SHIFT</b> rope down</span>
+            <span><b>Q</b> sonar</span><span><b>G</b> flare</span><span><b>X</b> blast charge</span><span><b>E</b> use</span>
           </div>
           <div class="controls mob">
-            <span><b>JOYSTICK</b> move</span><span><b>DRAG</b> look</span><span><b>HOLD DIG</b> mine · hold = blast</span>
-            <span><b>JUMP</b> jump / jet lift</span><span><b>ROPE</b> slide down</span><span><b>BAG</b> items</span>
+            <span><b>JOYSTICK</b> move</span><span><b>DRAG</b> look</span><span><b>HOLD DIG / AUTO</b> mine</span>
+            <span><b>JUMP</b> jump / jet</span><span><b>Q</b> sonar</span><span><b>BAG</b> items</span>
           </div>
-          <button id="resetLink" class="linkbtn">RESET PROGRESS</button>
+          <div class="startLinks">
+            <button id="inviteBtn" class="linkbtn hidden">COPY INVITE LINK</button>
+            <button id="resetLink" class="linkbtn">RESET PROGRESS</button>
+          </div>
         </div>
       </div>
 
-      <div id="resumeHint" class="hidden">CLICK TO LOOK</div>
+      <div id="resumeHint" class="hidden">CLICK TO LOOK · OR USE RIGHT-DRAG</div>
 
       <div id="modal" class="hidden">
         <div class="modalCard">
           <div class="modalHead">
-            <h2 id="modalTitle">PANEL</h2>
+            <h2 id="modalTitle">WAREHOUSE</h2>
             <button id="modalClose" aria-label="Close">✕</button>
           </div>
+          <div id="modalTabs" class="modalTabs hidden"></div>
           <div id="modalBody"></div>
         </div>
       </div>

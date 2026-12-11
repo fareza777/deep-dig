@@ -1,7 +1,7 @@
 {
   "name": "deep-dig",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "description": "DEEP DIG - instant-play blocky 3D mining and trading game",
   "scripts": {

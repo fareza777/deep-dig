@@ -24,30 +24,37 @@ digging for ore. No splash screen, no tutorial, no install.
 - **A different wall on every layer** — topsoil, clay, limestone, basalt and thermal rock each
   have their own texture, corner shadows (ambient occlusion) and a block border. The fog colour,
   fog distance and light level follow your depth, so the tunnel closes in as you go down.
+  Fresh tunnels also get mineral veins in the layer colour, and the vignette darkens with depth.
 - **Item icons and floating pickups** — every material has its own SVG icon (rock, ore, gem,
   geode, fossil, crystal). Break a block and a chip pops up at the spot with the icon, name
   and value, then floats for about two seconds before it fades. The backpack panel (I) lists
-  everything with the same icons.
+  everything with the same icons. Ore that faces an open cave sparkles, so you can spot it
+  from down the tunnel.
 - **Rope down, jet up** — the first block you open under your feet anchors a rope. You descend
   slowly on it, slide with SHIFT, climb with SPACE, all without fuel. The jet is a short lift
   that burns fuel and refills when you stand on solid ground. Three rope anchors at a time.
 - **Tools you buy and swap** — the bench sells four tools: steel shovel, iron pickaxe, power
-  drill and thermal jack. A better tool digs faster and breaks more blocks on a charged swing;
-  the equipped tool is shown in the top bar and can be changed any time at the bench or with
-  the tool button.
+  drill and thermal jack. Each one trades off: the shovel is quick on soil, the drill and jack
+  break wider pockets but slow your walk and add heat while they run. The equipped tool is
+  shown in the top bar and can be changed any time at the bench or with the tool button.
 - **A real dig animation** — every swing has a wind-up, a strike and a recover. The miner leans
   into the hit, the body twists, the tool flashes at the impact point, chips fly and the dig
-  bar pulses on each strike.
+  bar pulses on each strike. The block itself cracks in three stages before it breaks.
 - **Caves, caches and gas** — cave pockets pull you sideways off the main shaft. Supply caches
   pay cash on the spot; green gas pockets hiss and cost oxygen (and sometimes drop sulfur).
+  Every side cave holds fresh air and a loose ore sample, once per cave.
 - **Mine dressing** — every five blocks down a narrow shaft you get a timber support frame with
   a small lamp. A mine cart, rails, a headframe with a pulley and a swinging bucket sit at the
   shaft mouth, and dug rock leaves pebbles on the floor.
 - **A busy surface** — the plot sits in a fenced field with grass tufts, flowers, bushes and
   trees. A windmill turns, a water tower stands on the rise, birds circle overhead, a conveyor
   carries ore, a flag waves, the warehouse chimney smokes and a wall clock keeps time inside.
-- **Contracts** — the trading counter offers a timed delivery (for example 22 amethyst in three
-  minutes) for a big bonus. Accept it, fill it from storage, then fulfil it.
+- **Contracts in a chain** — the counter offers an ordered run of deliveries that walks from
+  copper down to diamond. Each one has its own reward, and the full line pays a $1,200 bonus.
+- **Depth licences** — passing 5, 10, 17, 26 and 34 m pays a licence bonus once, so a new
+  depth record always pays out.
+- **Emergency oxygen** — buy up to three canisters at the bench. One burns automatically when
+  your oxygen drops under 6%, so a long run has a safety net.
 - **Quick sell** — sell one ore type from its own row, or sell everything at once.
 - **Run summary** — after a run back to the surface you get a card with depth, best ore, earnings
   and blocks mined.
@@ -59,8 +66,8 @@ digging for ore. No splash screen, no tutorial, no install.
   Clear HUD warnings, and a fair 25% bag penalty if you are auto-returned to the surface.
 - **Storage, selling and demand** — a limited warehouse, one-click deposit and sell, plus a
   rotating bonus demand for rare ore.
-- **Six upgrade lines and four tools** — pick power, backpack, oxygen tank, heat protection,
-  jetpack fuel, warehouse storage; plus the tool rack at the bench.
+- **Six upgrade lines, four tools and canisters** — pick power, backpack, oxygen tank, heat
+  protection, jetpack fuel, warehouse storage; plus the tool rack and safety gear at the bench.
 - **Persistent progress** — terrain edits, backpack, storage, cash and upgrades auto-save to
   `localStorage` and to CrazyGames cloud data when the SDK is available.
 - **Desktop and mobile** — WASD + mouse (pointer lock) or a virtual joystick, look drag,
@@ -83,8 +90,9 @@ digging for ore. No splash screen, no tutorial, no install.
 Jet fuel recharges on the ground. Aim down to dig under your feet, or forward to tunnel
 into a wall. Keep the dig button held: the swing charges, and a charged swing breaks extra
 blocks around the target when the tool supports it (pickaxe 1, drill 3, jack 4; the shovel
-cannot blast). Inside the warehouse the walls turn see-through so the camera can show
-the bins, counter and bench.
+cannot blast). The blast cuts along your aim first, so you can drive a tunnel forward or
+down instead of only widening a pocket. Inside the warehouse the walls turn see-through so
+the camera can show the bins, counter and bench.
 
 ## Tech
 
@@ -94,10 +102,11 @@ the bins, counter and bench.
 - All sound is synthesized with the Web Audio API — digging, rock cracks, ore pings,
   footsteps, landings, rope creak/slide, climbing, layer whooshes, oxygen hiss, heat rumble,
   storage thud, coins and wind. **No music.**
-- Total first load is about **185 KB gzipped** (JS + CSS + HTML); the only external request
+- Total first load is about **190 KB gzipped** (JS + CSS + HTML); the only external request
   is the CrazyGames SDK script.
 - Props are either instanced (grass, flowers) or plain meshes in one group, so the extra
-  scenery adds only a few draw calls.
+  scenery adds only a few draw calls. Desktop also runs one 1024 px sun shadow map over the
+  plot, which keeps every prop on the ground; touch devices skip it.
 
 ## Run locally
 

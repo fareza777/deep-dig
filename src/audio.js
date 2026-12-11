@@ -1,4 +1,4 @@
-// All sound is synthesized with WebAudio: tactile SFX and wind only, no music.
+// Tactile procedural WebAudio SFX & ambient wind/cave textures only. No music or musical instruments.
 
 export class AudioEngine {
   constructor() {
@@ -41,20 +41,20 @@ export class AudioEngine {
 
   buildAmbience() {
     const ctx = this.ctx;
-    // Outdoor wind: filtered noise with a slow gain drift.
+    // Outdoor wind: filtered noise with a slow natural drift.
     const wind = ctx.createBufferSource();
     wind.buffer = this.noiseBuf;
     wind.loop = true;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 540;
+    lp.frequency.value = 520;
     lp.Q.value = 0.6;
     const wg = ctx.createGain();
-    wg.gain.value = 0.03;
+    wg.gain.value = 0.028;
     const lfo = ctx.createOscillator();
     lfo.frequency.value = 0.07;
     const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 0.018;
+    lfoGain.gain.value = 0.016;
     lfo.connect(lfoGain);
     lfoGain.connect(wg.gain);
     wind.connect(lp);
@@ -64,7 +64,7 @@ export class AudioEngine {
     lfo.start();
     this.windGain = wg;
 
-    // Heat rumble: low noise bed, gain driven by the heat meter.
+    // Deep thermal rumble: low noise bed driven by heat meter.
     const rumble = ctx.createBufferSource();
     rumble.buffer = this.noiseBuf;
     rumble.loop = true;
@@ -81,9 +81,9 @@ export class AudioEngine {
   }
 
   setMuted(muted) {
-    this.muted = muted;
+    this.muted = Boolean(muted);
     if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(muted ? 0 : 0.85, this.ctx.currentTime, 0.02);
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime, 0.02);
     }
   }
 
@@ -98,29 +98,36 @@ export class AudioEngine {
     this.rumbleGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.25);
   }
 
-  noise({ dur = 0.12, freq = 600, q = 1, gain = 0.3, type = 'bandpass', sweep = 0 } = {}) {
+  setDepth(depth) {
+    if (!this.windGain || !this.ctx) return;
+    const target = Math.max(0.006, 0.028 * Math.max(0, 1 - depth * 0.07));
+    this.windGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
+  }
+
+  noise({ dur = 0.12, freq = 600, q = 1, gain = 0.3, type = 'bandpass', sweep = 0, delay = 0 } = {}) {
     if (!this.ctx) return;
     const ctx = this.ctx;
+    const t = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
     src.buffer = this.noiseBuf;
     src.playbackRate.value = 0.85 + Math.random() * 0.4;
     const filter = ctx.createBiquadFilter();
     filter.type = type;
-    filter.frequency.setValueAtTime(freq, ctx.currentTime);
-    if (sweep) filter.frequency.exponentialRampToValueAtTime(Math.max(60, freq + sweep), ctx.currentTime + dur);
+    filter.frequency.setValueAtTime(freq, t);
+    if (sweep) filter.frequency.exponentialRampToValueAtTime(Math.max(50, freq + sweep), t + dur);
     filter.Q.value = q;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(gain, ctx.currentTime + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(filter);
     filter.connect(g);
     g.connect(this.master);
-    src.start();
-    src.stop(ctx.currentTime + dur + 0.02);
+    src.start(t);
+    src.stop(t + dur + 0.02);
   }
 
-  tone({ freq = 440, dur = 0.2, gain = 0.15, type = 'sine', slide = 0, delay = 0 } = {}) {
+  pulse({ freq = 320, dur = 0.08, gain = 0.12, type = 'sine', slide = 0, delay = 0 } = {}) {
     if (!this.ctx) return;
     const ctx = this.ctx;
     const t = ctx.currentTime + delay;
@@ -130,7 +137,7 @@ export class AudioEngine {
     if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(gain, t + 0.008);
+    g.gain.linearRampToValueAtTime(gain, t + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(g);
     g.connect(this.master);
@@ -138,100 +145,120 @@ export class AudioEngine {
     osc.stop(t + dur + 0.02);
   }
 
+  // Distinct tactile impact per block kind: soft soil crunch, rock clack, metallic clink, crystal crack.
   dig(def) {
-    const hard = def ? def.hard : 1;
-    this.noise({ dur: 0.08 + hard * 0.014, freq: 380 + 260 / hard + Math.random() * 180, q: 0.9, gain: 0.3 });
-    this.tone({ freq: 92 + Math.random() * 26, dur: 0.08, gain: 0.12, type: 'sine', slide: -34 });
-    if (def && def.glow) {
-      this.tone({ freq: 1240 + Math.random() * 260, dur: 0.45, gain: 0.1, type: 'triangle', slide: 60 });
+    const kind = def ? def.kind : 'soil';
+    if (kind === 'soil') {
+      this.noise({ dur: 0.1, freq: 340 + Math.random() * 120, q: 0.7, gain: 0.28, type: 'lowpass' });
+      this.pulse({ freq: 86 + Math.random() * 20, dur: 0.07, gain: 0.11, type: 'sine', slide: -32 });
+    } else if (kind === 'gem') {
+      this.noise({ dur: 0.09, freq: 2600 + Math.random() * 700, q: 2.2, gain: 0.22, type: 'bandpass', sweep: -800 });
+      this.pulse({ freq: 1450 + Math.random() * 320, dur: 0.06, gain: 0.07, type: 'sine', slide: -240 });
+    } else if (kind === 'metal') {
+      this.noise({ dur: 0.08, freq: 1500 + Math.random() * 400, q: 2.4, gain: 0.24, type: 'bandpass' });
+      this.pulse({ freq: 620 + Math.random() * 140, dur: 0.07, gain: 0.08, type: 'triangle', slide: -120 });
+    } else {
+      this.noise({ dur: 0.11, freq: 720 + Math.random() * 260, q: 1.1, gain: 0.3, type: 'bandpass', sweep: -220 });
+      this.pulse({ freq: 112 + Math.random() * 24, dur: 0.08, gain: 0.13, type: 'sine', slide: -40 });
     }
   }
 
-  // One swing impact: short chip crack plus the tool ringing.
   strike(def) {
     const hard = def ? def.hard : 1;
-    this.noise({ dur: 0.05 + hard * 0.008, freq: 900 + Math.random() * 700, q: 1.3, gain: 0.13, type: 'bandpass' });
-    this.tone({ freq: 150 + Math.random() * 40, dur: 0.06, gain: 0.05, type: 'triangle', slide: -50 });
+    const kind = def ? def.kind : 'soil';
+    const f = kind === 'gem' ? 2400 : kind === 'metal' ? 1600 : kind === 'stone' ? 1100 : 520;
+    this.noise({ dur: 0.045 + hard * 0.007, freq: f + Math.random() * 380, q: 1.4, gain: 0.15, type: 'bandpass' });
+    this.pulse({ freq: 140 + Math.random() * 35, dur: 0.05, gain: 0.05, type: 'sine', slide: -45 });
   }
 
   tool() {
-    this.tone({ freq: 340, dur: 0.09, gain: 0.1, type: 'square', slide: 120 });
-    this.noise({ dur: 0.16, freq: 1800, q: 1.1, gain: 0.1, type: 'highpass', sweep: -900 });
+    this.noise({ dur: 0.14, freq: 1700, q: 1.4, gain: 0.14, type: 'bandpass', sweep: -700 });
+    this.pulse({ freq: 310, dur: 0.07, gain: 0.08, type: 'triangle', slide: 110 });
   }
 
   crack() {
-    this.noise({ dur: 0.09, freq: 1600, q: 1.4, gain: 0.22, type: 'highpass' });
-    this.noise({ dur: 0.05, freq: 320, q: 0.7, gain: 0.18 });
+    this.noise({ dur: 0.09, freq: 1750, q: 1.4, gain: 0.22, type: 'highpass' });
+    this.noise({ dur: 0.06, freq: 300, q: 0.7, gain: 0.2 });
   }
 
   footstep() {
-    this.noise({ dur: 0.06, freq: 280 + Math.random() * 140, q: 0.8, gain: 0.11, type: 'lowpass' });
+    this.noise({ dur: 0.055, freq: 270 + Math.random() * 130, q: 0.8, gain: 0.11, type: 'lowpass' });
   }
 
   hiss() {
-    this.noise({ dur: 0.7, freq: 3200, q: 0.6, gain: 0.16, type: 'highpass', sweep: -1200 });
+    this.noise({ dur: 0.65, freq: 3100, q: 0.7, gain: 0.16, type: 'highpass', sweep: -1100 });
+  }
+
+  gasWarning() {
+    this.noise({ dur: 0.28, freq: 2600, q: 1.6, gain: 0.065, type: 'bandpass', sweep: -600 });
+  }
+
+  coolant() {
+    this.noise({ dur: 0.42, freq: 3400, q: 1.2, gain: 0.16, type: 'highpass', sweep: -1600 });
+    this.noise({ dur: 0.14, freq: 2200, q: 2.5, gain: 0.12, type: 'bandpass', delay: 0.06 });
   }
 
   thud() {
-    this.tone({ freq: 78, dur: 0.3, gain: 0.26, type: 'sine', slide: -36 });
-    this.noise({ dur: 0.14, freq: 260, q: 0.8, gain: 0.2, type: 'lowpass' });
+    this.pulse({ freq: 76, dur: 0.28, gain: 0.26, type: 'sine', slide: -36 });
+    this.noise({ dur: 0.15, freq: 250, q: 0.8, gain: 0.2, type: 'lowpass' });
   }
 
+  // Mechanical register clack / coin drop (non-musical tactile clicks).
   coin() {
-    this.tone({ freq: 1046, dur: 0.1, gain: 0.14, type: 'triangle' });
-    this.tone({ freq: 1568, dur: 0.24, gain: 0.12, type: 'triangle', delay: 0.075 });
+    this.noise({ dur: 0.05, freq: 2800, q: 3.0, gain: 0.14, type: 'bandpass' });
+    this.pulse({ freq: 920, dur: 0.055, gain: 0.09, type: 'sine', slide: 180 });
+    this.noise({ dur: 0.07, freq: 3400, q: 3.2, gain: 0.13, type: 'bandpass', delay: 0.07 });
   }
 
   click() {
-    this.tone({ freq: 520, dur: 0.05, gain: 0.09, type: 'square', slide: 160 });
+    this.noise({ dur: 0.03, freq: 1800, q: 1.8, gain: 0.1, type: 'bandpass' });
   }
 
   denied() {
-    this.tone({ freq: 180, dur: 0.14, gain: 0.13, type: 'sawtooth', slide: -60 });
+    this.pulse({ freq: 165, dur: 0.14, gain: 0.13, type: 'sawtooth', slide: -55 });
   }
 
   rare() {
-    this.tone({ freq: 1174, dur: 0.28, gain: 0.12, type: 'triangle' });
-    this.tone({ freq: 1568, dur: 0.34, gain: 0.11, type: 'triangle', delay: 0.1 });
-    this.tone({ freq: 2349, dur: 0.42, gain: 0.08, type: 'sine', delay: 0.19 });
+    // Crisp crystalline shatter + high metallic clink (non-musical)
+    this.noise({ dur: 0.12, freq: 3200, q: 3.5, gain: 0.16, type: 'bandpass', sweep: 600 });
+    this.pulse({ freq: 1280, dur: 0.09, gain: 0.07, type: 'sine', slide: 220 });
+    this.noise({ dur: 0.15, freq: 4200, q: 4.0, gain: 0.12, type: 'bandpass', delay: 0.07 });
   }
 
   upgrade() {
-    this.tone({ freq: 523, dur: 0.12, gain: 0.12, type: 'triangle' });
-    this.tone({ freq: 659, dur: 0.12, gain: 0.12, type: 'triangle', delay: 0.09 });
-    this.tone({ freq: 784, dur: 0.2, gain: 0.12, type: 'triangle', delay: 0.18 });
+    // Mechanical pneumatic lock + wrench ratchet
+    this.noise({ dur: 0.08, freq: 1600, q: 2.0, gain: 0.14, type: 'bandpass' });
+    this.noise({ dur: 0.12, freq: 2400, q: 2.2, gain: 0.15, type: 'bandpass', delay: 0.08 });
+    this.pulse({ freq: 240, dur: 0.1, gain: 0.12, type: 'sine', slide: 160, delay: 0.06 });
   }
 
   pickup(def) {
     const hi = def && def.glow;
-    this.tone({ freq: hi ? 880 : 620, dur: 0.06, gain: 0.07, type: 'triangle', slide: hi ? 320 : 120 });
-    if (hi) this.tone({ freq: 1480, dur: 0.16, gain: 0.06, type: 'sine', delay: 0.05 });
+    this.noise({ dur: 0.045, freq: hi ? 2900 : 1200, q: 2.0, gain: hi ? 0.12 : 0.08, type: 'bandpass' });
+    if (hi) this.pulse({ freq: 1080, dur: 0.06, gain: 0.055, type: 'sine', slide: 240 });
   }
 
   land(strength = 1) {
     const s = Math.min(1.4, Math.max(0.3, strength));
-    this.tone({ freq: 66 - s * 8, dur: 0.2, gain: 0.18 * s, type: 'sine', slide: -22 });
+    this.pulse({ freq: 66 - s * 8, dur: 0.2, gain: 0.18 * s, type: 'sine', slide: -22 });
     this.noise({ dur: 0.12, freq: 220, q: 0.8, gain: 0.14 * s, type: 'lowpass' });
   }
 
   ropeCreak() {
     this.noise({ dur: 0.22, freq: 460 + Math.random() * 220, q: 4.5, gain: 0.075 });
-    this.tone({ freq: 240 + Math.random() * 60, dur: 0.18, gain: 0.035, type: 'triangle', slide: -60 });
   }
 
   ropeSlide() {
-    this.noise({ dur: 0.14, freq: 900, q: 1.8, gain: 0.06, type: 'bandpass' });
-    this.tone({ freq: 300 + Math.random() * 90, dur: 0.1, gain: 0.03, type: 'sawtooth', slide: -80 });
+    this.noise({ dur: 0.14, freq: 920, q: 1.8, gain: 0.065, type: 'bandpass' });
   }
 
   climb() {
-    this.noise({ dur: 0.07, freq: 340, q: 1.1, gain: 0.07, type: 'lowpass' });
-    this.tone({ freq: 300 + Math.random() * 40, dur: 0.09, gain: 0.04, type: 'triangle', slide: 60 });
+    this.noise({ dur: 0.07, freq: 340, q: 1.1, gain: 0.075, type: 'lowpass' });
   }
 
   layer() {
-    this.noise({ dur: 0.85, freq: 180, q: 0.7, gain: 0.14, type: 'lowpass', sweep: 520 });
-    this.tone({ freq: 62, dur: 0.7, gain: 0.15, type: 'sine', slide: -18 });
+    this.noise({ dur: 0.8, freq: 180, q: 0.7, gain: 0.14, type: 'lowpass', sweep: 480 });
+    this.pulse({ freq: 62, dur: 0.65, gain: 0.15, type: 'sine', slide: -18 });
   }
 
   boost() {
@@ -239,15 +266,52 @@ export class AudioEngine {
   }
 
   coinTick() {
-    this.tone({ freq: 1320, dur: 0.035, gain: 0.035, type: 'square' });
+    this.noise({ dur: 0.025, freq: 2600, q: 2.5, gain: 0.07, type: 'bandpass' });
+  }
+
+  // Rising-pitch tactile clack as each item lands in the warehouse bin (purely non-musical).
+  depositTick(step = 0) {
+    const f = Math.min(4200, 1400 + step * 140);
+    this.noise({ dur: 0.038, freq: f, q: 3.0, gain: 0.11, type: 'bandpass', sweep: 240 });
+    this.pulse({ freq: Math.min(1400, 420 + step * 48), dur: 0.04, gain: 0.06, type: 'sine', slide: 110 });
   }
 
   ui() {
-    this.tone({ freq: 760, dur: 0.045, gain: 0.055, type: 'triangle', slide: 90 });
+    this.noise({ dur: 0.032, freq: 1900, q: 2.2, gain: 0.07, type: 'bandpass', sweep: 300 });
   }
 
   danger() {
-    this.tone({ freq: 220, dur: 0.5, gain: 0.12, type: 'sawtooth', slide: -40 });
-    this.tone({ freq: 330, dur: 0.42, gain: 0.07, type: 'square', delay: 0.24, slide: -50 });
+    this.pulse({ freq: 220, dur: 0.45, gain: 0.12, type: 'sawtooth', slide: -45 });
+    this.pulse({ freq: 290, dur: 0.36, gain: 0.08, type: 'square', delay: 0.22, slide: -55 });
+  }
+
+  // New gadget SFX: sonar pulse, flare snap, blast charge fuse & boom, winch motor!
+  sonar() {
+    this.pulse({ freq: 680, dur: 0.35, gain: 0.11, type: 'sine', slide: 280 });
+    this.noise({ dur: 0.25, freq: 1800, q: 3.5, gain: 0.08, type: 'bandpass', sweep: -900 });
+  }
+
+  flare() {
+    this.noise({ dur: 0.18, freq: 2400, q: 1.5, gain: 0.14, type: 'bandpass', sweep: -1000 });
+    this.pulse({ freq: 280, dur: 0.06, gain: 0.08, type: 'triangle', slide: 120 });
+  }
+
+  fuse() {
+    this.noise({ dur: 0.45, freq: 3800, q: 1.2, gain: 0.1, type: 'highpass', sweep: -800 });
+  }
+
+  boom() {
+    this.pulse({ freq: 88, dur: 0.48, gain: 0.34, type: 'sine', slide: -58 });
+    this.noise({ dur: 0.45, freq: 380, q: 0.6, gain: 0.35, type: 'lowpass', sweep: -240 });
+    this.noise({ dur: 0.22, freq: 1400, q: 0.8, gain: 0.18, type: 'bandpass', delay: 0.06 });
+  }
+
+  winch() {
+    this.noise({ dur: 0.55, freq: 650, q: 2.2, gain: 0.13, type: 'bandpass', sweep: 750 });
+    this.pulse({ freq: 180, dur: 0.5, gain: 0.09, type: 'sawtooth', slide: 220 });
+  }
+
+  drip() {
+    this.pulse({ freq: 820 + Math.random() * 340, dur: 0.045, gain: 0.035, type: 'sine', slide: 260 });
   }
 }

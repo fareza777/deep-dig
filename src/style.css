@@ -269,6 +269,11 @@ button {
 
 #ui.hud-hidden #brandbar,
 #ui.hud-hidden #vitals,
+#ui.hud-hidden #hotbar,
+#ui.hud-hidden #contractHud,
+#ui.hud-hidden #overdriveHud,
+#ui.hud-hidden #comboBadge,
+#ui.hud-hidden #lockBadge,
 #ui.hud-hidden #layerTag,
 #ui.hud-hidden #warnline,
 #ui.hud-hidden #prompt,
@@ -471,7 +476,7 @@ button {
   align-items: center;
   justify-content: center;
   pointer-events: auto;
-  background: radial-gradient(ellipse at 50% 40%, rgba(10, 18, 26, 0), rgba(8, 14, 20, 0.46) 78%);
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0), rgba(14, 24, 38, 0.24) 84%);
   z-index: 20;
 }
 
@@ -1036,12 +1041,12 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 11px 4px 4px;
-  border-radius: 10px;
-  background: rgba(13, 21, 29, 0.9);
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
-  animation: pkFloat 1.95s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  padding: 5px 12px 5px 5px;
+  border-radius: 11px;
+  background: rgba(13, 21, 29, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32);
+  animation: pkFloat 1.75s cubic-bezier(0.22, 1.32, 0.36, 1) both;
   animation-delay: var(--delay, 0s);
   will-change: transform, opacity;
   transform: translate(-50%, -50%);
@@ -1117,22 +1122,27 @@ button {
 @keyframes pkFloat {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.62);
+    transform: translate(-50%, -35%) scale(0.38) rotate(-4deg);
   }
-  9% {
+  14% {
     opacity: 1;
-    transform: translate(-50%, -61%) scale(1.09);
+    transform: translate(calc(-50% + var(--drift, 0px) * 0.25), -78%) scale(1.16) rotate(2deg);
   }
-  18% {
-    transform: translate(-50%, -67%) scale(1);
+  26% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift, 0px) * 0.4), -88%) scale(0.96) rotate(-0.8deg);
+  }
+  36% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift, 0px) * 0.5), -94%) scale(1.02) rotate(0deg);
   }
   72% {
     opacity: 1;
-    transform: translate(-50%, -74%) scale(1);
+    transform: translate(calc(-50% + var(--drift, 0px) * 0.78), -106%) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(calc(-50% + var(--drift, 0px)), calc(-50% - 108px)) scale(0.9);
+    transform: translate(calc(-50% + var(--drift, 0px)), -152%) scale(0.82);
   }
 }
 
@@ -1209,14 +1219,20 @@ button {
 #layerBanner {
   position: absolute;
   left: 50%;
-  top: 17%;
+  top: 16%;
   transform: translate(-50%, -10px);
   text-align: center;
+  padding: 10px 24px 12px;
+  border-radius: 16px;
+  background: rgba(16, 24, 34, 0.68);
+  border: 2px solid rgba(255, 211, 92, 0.36);
+  backdrop-filter: blur(5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.28s, transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
   z-index: 6;
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.32);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
 }
 
 #layerBanner.show {
@@ -1272,21 +1288,20 @@ button {
 
 /* ---------- grade / vignette ---------- */
 #grade {
+  --vig: 0.22;
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 42%, rgba(6, 10, 16, 0.42) 100%);
-  transition: background 0.6s, box-shadow 0.6s;
+  background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 48%, rgba(6, 10, 16, var(--vig)) 100%);
+  transition: box-shadow 0.6s;
 }
 
 #grade.cave {
-  background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 30%, rgba(3, 7, 12, 0.72) 100%);
   box-shadow: inset 0 0 220px rgba(3, 7, 12, 0.7);
 }
 
 #grade.hot {
-  background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 34%, rgba(58, 10, 4, 0.6) 100%);
   box-shadow: inset 0 0 200px rgba(255, 90, 20, 0.18);
 }
 
@@ -1796,5 +1811,346 @@ button {
 
   #runCard .runGrid b {
     font-size: 13px;
+  }
+}
+
+/* ---------- sector chip, contract tracker, overdrive, combo, lock ---------- */
+.stat.sectorChip {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.stat.sectorChip .val {
+  font-size: 13px;
+  color: #7ee0c9;
+  letter-spacing: 0.08em;
+}
+.stat.sectorChip:hover {
+  border-color: var(--teal);
+}
+
+#bagBtn.full {
+  border-color: var(--red);
+  color: #fff;
+  animation: pulse 0.8s infinite alternate;
+}
+
+.iconbtn.altmode {
+  border-color: var(--teal);
+  color: #8cf2de;
+}
+
+#contractHud {
+  position: absolute;
+  top: 76px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: rgba(16, 24, 34, 0.86);
+  border: 2px solid rgba(255, 211, 92, 0.45);
+  box-shadow: var(--shadow);
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff5dc;
+  pointer-events: auto;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+#contractHud .chTag {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+#contractHud .chProg {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #8ef5db;
+  font-size: 10px;
+}
+#contractHud.ready {
+  border-color: var(--teal);
+  background: rgba(16, 46, 42, 0.92);
+  animation: pulse 0.8s infinite alternate;
+}
+
+#overdriveHud {
+  position: absolute;
+  top: 116px;
+  right: 14px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(255, 165, 0, 0.92), rgba(255, 102, 0, 0.92));
+  border: 2px solid #2a2318;
+  color: #1f1606;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  box-shadow: var(--shadow);
+}
+
+#comboBadge {
+  position: absolute;
+  left: 50%;
+  top: 112px;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffbe1a, #ff7b29);
+  border: 2px solid #2a2318;
+  color: #1f1606;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  z-index: 6;
+}
+
+#lockBadge {
+  position: absolute;
+  left: 50%;
+  bottom: 104px;
+  transform: translateX(-50%);
+  padding: 6px 13px;
+  border-radius: 9px;
+  background: rgba(210, 42, 68, 0.94);
+  border: 2px solid #2a2318;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  box-shadow: var(--shadow);
+  z-index: 6;
+}
+
+/* ---------- gadget hotbar ---------- */
+#hotbar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hbtn {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 54px;
+  border-radius: 12px;
+  background: rgba(16, 24, 34, 0.86);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: var(--shadow);
+  color: #eef6ff;
+  backdrop-filter: blur(6px);
+  transition: transform 0.08s, border-color 0.15s;
+}
+.hbtn:hover {
+  border-color: var(--amber);
+}
+.hbtn:active {
+  transform: translateY(2px);
+}
+.hbtn .hk {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 8px;
+  font-weight: 900;
+  color: var(--amber);
+  letter-spacing: 0.04em;
+}
+.hbtn .hi {
+  font-size: 18px;
+  line-height: 1;
+  margin-top: 4px;
+}
+.hbtn .hl {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #b7cadb;
+  margin-top: 2px;
+}
+.hbtn.cool,
+.hbtn.empty {
+  opacity: 0.56;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- modal tabs, sectors, achievements, rescue/confirm ---------- */
+.modalTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.mtab {
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: #e9dfc8;
+  border: 2px solid #cbbda0;
+  color: #4f4531;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+.mtab.on {
+  background: #2a2318;
+  border-color: #2a2318;
+  color: var(--amber);
+}
+.mtab em {
+  font-style: normal;
+  background: var(--teal);
+  color: #082621;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 8.5px;
+  margin-left: 3px;
+}
+
+.sectorCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 9px;
+  border-radius: 11px;
+  background: #fffaf0;
+  border: 2px solid #ded2b8;
+}
+.sectorCard.active {
+  border-color: var(--teal);
+  background: #eefbf7;
+}
+.sectorCard b {
+  display: block;
+  font-size: 13px;
+  color: #2a2318;
+}
+.sectorCard span {
+  display: block;
+  font-size: 10.5px;
+  color: #776b53;
+  margin-top: 2px;
+}
+.sectorCard small {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #1f6b3a;
+}
+
+.achRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  margin-bottom: 7px;
+  border-radius: 10px;
+  background: #fffaf0;
+  border: 2px solid #ded2b8;
+}
+.achRow.done {
+  border-color: var(--teal);
+  background: #edfbf6;
+}
+.achRow b {
+  display: block;
+  font-size: 12px;
+  color: #2a2318;
+}
+.achRow span {
+  font-size: 10px;
+  color: #7d7058;
+}
+.achBadge {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #e6dbc2;
+  color: #5d5139;
+  white-space: nowrap;
+}
+.achRow.done .achBadge {
+  background: var(--teal);
+  color: #072923;
+}
+
+.rescueBox {
+  text-align: center;
+  padding: 6px 2px;
+}
+.rescueBox p {
+  font-size: 12.5px;
+  color: #4d4330;
+  line-height: 1.5;
+  margin: 0 0 14px;
+}
+
+.startLinks {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+.startLinks .linkbtn {
+  margin-top: 0;
+}
+
+.tbtn.auto {
+  background: rgba(16, 24, 34, 0.78);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #dbe9f6;
+}
+.tbtn.auto.on {
+  background: var(--teal);
+  border-color: #0d4a42;
+  color: #06251f;
+}
+
+@media (max-width: 760px) {
+  .stat.sectorChip,
+  #camBtn {
+    display: none;
+  }
+  #contractHud {
+    top: 96px;
+    left: 8px;
+    right: auto;
+    font-size: 8.5px;
+    padding: 5px 8px;
+  }
+  #hotbar {
+    bottom: auto;
+    top: 60px;
+    left: auto;
+    right: 8px;
+    transform: none;
+    gap: 5px;
+  }
+  .hbtn {
+    width: 44px;
+    height: 44px;
+  }
+  .hbtn .hi {
+    font-size: 14px;
+  }
+  .hbtn .hl {
+    font-size: 7px;
   }
 }

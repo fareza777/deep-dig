@@ -124,6 +124,8 @@ function artFor(key, base) {
     case 'ruby':
     case 'diamond':
       return gemArt(base);
+    case 'coolant':
+      return crystalArt(base);
     case 'sulfur':
       return crystalArt(base);
     case 'geode':

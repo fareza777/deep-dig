@@ -1,5 +1,5 @@
 // CrazyGames SDK v3 wrapper. Every call is guarded so the game works offline,
-// on localhost and on other portals.
+// on localhost and on CrazyGames portal.
 
 export class CrazyGames {
   constructor() {
@@ -10,6 +10,7 @@ export class CrazyGames {
     this.lastHappy = 0;
     this.muteAudio = false;
     this.onMuteChange = null;
+    this._loadingEnded = false;
   }
 
   async init(timeoutMs = 3500) {
@@ -39,6 +40,29 @@ export class CrazyGames {
       /* settings are optional */
     }
     return true;
+  }
+
+  loadingStart() {
+    if (!this.active) return;
+    try {
+      if (this.sdk.game && typeof this.sdk.game.loadingStart === 'function') {
+        this.sdk.game.loadingStart();
+      }
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  loadingStop() {
+    if (!this.active || this._loadingEnded) return;
+    this._loadingEnded = true;
+    try {
+      if (this.sdk.game && typeof this.sdk.game.loadingStop === 'function') {
+        this.sdk.game.loadingStop();
+      }
+    } catch (err) {
+      /* ignore */
+    }
   }
 
   gameplayStart() {

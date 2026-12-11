@@ -150,15 +150,20 @@ export class RopeSystem {
     rope.tex.repeat.set(1, Math.max(1, len * 2.6));
   }
 
+  clearAll() {
+    while (this.ropes.length) this.remove(this.ropes[0]);
+  }
+
   update(dt, player) {
     this.time += dt;
     this.limitHit = false;
     const px = Math.floor(player.pos.x);
     const pz = Math.floor(player.pos.z);
     const deep = player.pos.y < -0.55;
+    const maxDepth = this.terrain.depth || DEPTH;
 
     // A shaft the player is standing in gets a rope the first time.
-    if (deep && player.pos.y > -DEPTH && this.columnOpen(px, pz, player.pos.y)) {
+    if (deep && player.pos.y > -maxDepth && this.columnOpen(px, pz, player.pos.y)) {
       this.spawn(px, pz);
     }
 
@@ -182,7 +187,7 @@ export class RopeSystem {
     if (best) {
       const need = player.pos.y + 0.4;
       if (need < best.bottom) {
-        best.bottom = Math.max(-DEPTH + 0.5, need);
+        best.bottom = Math.max(-maxDepth + 0.5, need);
         this.resize(best);
       }
     }
