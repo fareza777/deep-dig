@@ -147,6 +147,18 @@ export class AudioEngine {
     }
   }
 
+  // One swing impact: short chip crack plus the tool ringing.
+  strike(def) {
+    const hard = def ? def.hard : 1;
+    this.noise({ dur: 0.05 + hard * 0.008, freq: 900 + Math.random() * 700, q: 1.3, gain: 0.13, type: 'bandpass' });
+    this.tone({ freq: 150 + Math.random() * 40, dur: 0.06, gain: 0.05, type: 'triangle', slide: -50 });
+  }
+
+  tool() {
+    this.tone({ freq: 340, dur: 0.09, gain: 0.1, type: 'square', slide: 120 });
+    this.noise({ dur: 0.16, freq: 1800, q: 1.1, gain: 0.1, type: 'highpass', sweep: -900 });
+  }
+
   crack() {
     this.noise({ dur: 0.09, freq: 1600, q: 1.4, gain: 0.22, type: 'highpass' });
     this.noise({ dur: 0.05, freq: 320, q: 0.7, gain: 0.18 });
@@ -188,5 +200,54 @@ export class AudioEngine {
     this.tone({ freq: 523, dur: 0.12, gain: 0.12, type: 'triangle' });
     this.tone({ freq: 659, dur: 0.12, gain: 0.12, type: 'triangle', delay: 0.09 });
     this.tone({ freq: 784, dur: 0.2, gain: 0.12, type: 'triangle', delay: 0.18 });
+  }
+
+  pickup(def) {
+    const hi = def && def.glow;
+    this.tone({ freq: hi ? 880 : 620, dur: 0.06, gain: 0.07, type: 'triangle', slide: hi ? 320 : 120 });
+    if (hi) this.tone({ freq: 1480, dur: 0.16, gain: 0.06, type: 'sine', delay: 0.05 });
+  }
+
+  land(strength = 1) {
+    const s = Math.min(1.4, Math.max(0.3, strength));
+    this.tone({ freq: 66 - s * 8, dur: 0.2, gain: 0.18 * s, type: 'sine', slide: -22 });
+    this.noise({ dur: 0.12, freq: 220, q: 0.8, gain: 0.14 * s, type: 'lowpass' });
+  }
+
+  ropeCreak() {
+    this.noise({ dur: 0.22, freq: 460 + Math.random() * 220, q: 4.5, gain: 0.075 });
+    this.tone({ freq: 240 + Math.random() * 60, dur: 0.18, gain: 0.035, type: 'triangle', slide: -60 });
+  }
+
+  ropeSlide() {
+    this.noise({ dur: 0.14, freq: 900, q: 1.8, gain: 0.06, type: 'bandpass' });
+    this.tone({ freq: 300 + Math.random() * 90, dur: 0.1, gain: 0.03, type: 'sawtooth', slide: -80 });
+  }
+
+  climb() {
+    this.noise({ dur: 0.07, freq: 340, q: 1.1, gain: 0.07, type: 'lowpass' });
+    this.tone({ freq: 300 + Math.random() * 40, dur: 0.09, gain: 0.04, type: 'triangle', slide: 60 });
+  }
+
+  layer() {
+    this.noise({ dur: 0.85, freq: 180, q: 0.7, gain: 0.14, type: 'lowpass', sweep: 520 });
+    this.tone({ freq: 62, dur: 0.7, gain: 0.15, type: 'sine', slide: -18 });
+  }
+
+  boost() {
+    this.noise({ dur: 0.12, freq: 640, q: 0.9, gain: 0.1, type: 'bandpass', sweep: 700 });
+  }
+
+  coinTick() {
+    this.tone({ freq: 1320, dur: 0.035, gain: 0.035, type: 'square' });
+  }
+
+  ui() {
+    this.tone({ freq: 760, dur: 0.045, gain: 0.055, type: 'triangle', slide: 90 });
+  }
+
+  danger() {
+    this.tone({ freq: 220, dur: 0.5, gain: 0.12, type: 'sawtooth', slide: -40 });
+    this.tone({ freq: 330, dur: 0.42, gain: 0.07, type: 'square', delay: 0.24, slide: -50 });
   }
 }

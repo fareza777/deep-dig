@@ -10,28 +10,61 @@ digging for ore. No splash screen, no tutorial, no install.
 ## What you do
 
 - Dig straight down through a 16×16 destructible block plot (5 depth layers).
-- Haul ore back to the surface with your jet boost before oxygen runs out or heat overloads.
-- Deposit loot in the **Home Warehouse**, sell it at the **Trading Counter**, then buy
-  better gear at the **Upgrade Bench** and dig deeper.
+- Go down on the rope (SHIFT to slide, SPACE to climb). It is free and has 3 anchors. The jet
+  only lifts you up and burns fuel, so use the rope to get down and the jet to clear a step.
+  Watch the oxygen and the heat.
+- Deposit loot in the big open **Home Warehouse** (live stock bins and a storage board you can
+  read from the plot), sell it at the **Trading Counter**, then buy better gear at the
+  **Upgrade Bench** and dig deeper.
 
 ## Features
 
 - **Blocky, Roblox-style look** — chunky low-poly world, crisp block grid, glowing ore veins,
-  dirt particles, and a clean custom HUD.
+  soft bloom, animated props and a clean custom HUD.
+- **A different wall on every layer** — topsoil, clay, limestone, basalt and thermal rock each
+  have their own texture, corner shadows (ambient occlusion) and a block border. The fog colour,
+  fog distance and light level follow your depth, so the tunnel closes in as you go down.
+- **Item icons and floating pickups** — every material has its own SVG icon (rock, ore, gem,
+  geode, fossil, crystal). Break a block and a chip pops up at the spot with the icon, name
+  and value, then floats for about two seconds before it fades. The backpack panel (I) lists
+  everything with the same icons.
+- **Rope down, jet up** — the first block you open under your feet anchors a rope. You descend
+  slowly on it, slide with SHIFT, climb with SPACE, all without fuel. The jet is a short lift
+  that burns fuel and refills when you stand on solid ground. Three rope anchors at a time.
+- **Tools you buy and swap** — the bench sells four tools: steel shovel, iron pickaxe, power
+  drill and thermal jack. A better tool digs faster and breaks more blocks on a charged swing;
+  the equipped tool is shown in the top bar and can be changed any time at the bench or with
+  the tool button.
+- **A real dig animation** — every swing has a wind-up, a strike and a recover. The miner leans
+  into the hit, the body twists, the tool flashes at the impact point, chips fly and the dig
+  bar pulses on each strike.
+- **Caves, caches and gas** — cave pockets pull you sideways off the main shaft. Supply caches
+  pay cash on the spot; green gas pockets hiss and cost oxygen (and sometimes drop sulfur).
+- **Mine dressing** — every five blocks down a narrow shaft you get a timber support frame with
+  a small lamp. A mine cart, rails, a headframe with a pulley and a swinging bucket sit at the
+  shaft mouth, and dug rock leaves pebbles on the floor.
+- **A busy surface** — the plot sits in a fenced field with grass tufts, flowers, bushes and
+  trees. A windmill turns, a water tower stands on the rise, birds circle overhead, a conveyor
+  carries ore, a flag waves, the warehouse chimney smokes and a wall clock keeps time inside.
+- **Contracts** — the trading counter offers a timed delivery (for example 22 amethyst in three
+  minutes) for a big bonus. Accept it, fill it from storage, then fulfil it.
+- **Quick sell** — sell one ore type from its own row, or sell everything at once.
+- **Run summary** — after a run back to the surface you get a card with depth, best ore, earnings
+  and blocks mined.
 - **Five layers** — Topsoil → Clay → Limestone → Deep Basalt → Thermal Layer, each harder
-  and richer than the last.
+  and richer than the last, announced with a layer banner.
 - **15 materials** — from topsoil and clay up to copper, iron, silver, gold, amethyst, ruby,
   diamond, geodes and fossils.
 - **Survival pressure** — oxygen drains faster with depth, heat rises near the thermal layer.
   Clear HUD warnings, and a fair 25% bag penalty if you are auto-returned to the surface.
 - **Storage, selling and demand** — a limited warehouse, one-click deposit and sell, plus a
   rotating bonus demand for rare ore.
-- **Six upgrade lines** — shovel/drill power, backpack, oxygen tank, heat protection,
-  rope/jet boost, warehouse storage.
+- **Six upgrade lines and four tools** — pick power, backpack, oxygen tank, heat protection,
+  jetpack fuel, warehouse storage; plus the tool rack at the bench.
 - **Persistent progress** — terrain edits, backpack, storage, cash and upgrades auto-save to
   `localStorage` and to CrazyGames cloud data when the SDK is available.
 - **Desktop and mobile** — WASD + mouse (pointer lock) or a virtual joystick, look drag,
-  DIG, JUMP and USE buttons.
+  DIG, JUMP, ROPE and USE buttons.
 
 ## Controls
 
@@ -39,23 +72,32 @@ digging for ore. No splash screen, no tutorial, no install.
 | --- | --- | --- |
 | Move | `W A S D` | virtual joystick |
 | Look | mouse (click to lock) | drag anywhere |
-| Dig | hold left mouse | hold `DIG` |
-| Jump / jet boost | `Space` (hold in air) | hold `JUMP` |
+| Dig | hold left mouse (hold longer = blast) | hold `DIG` (hold longer = blast) |
+| Jump / jet lift / climb rope | `Space` | hold `JUMP` |
+| Slide down rope | `Shift` | hold `ROPE` |
+| Backpack | `I` or `B`, or the bag button | bag button |
+| Tools and upgrades | the tool button in the top bar, or the bench | the tool button |
 | Use / deposit / trade / upgrades | `E` | `USE` |
 | Mute | `M` or the SOUND button | SFX button |
 
 Jet fuel recharges on the ground. Aim down to dig under your feet, or forward to tunnel
-into a wall.
+into a wall. Keep the dig button held: the swing charges, and a charged swing breaks extra
+blocks around the target when the tool supports it (pickaxe 1, drill 3, jack 4; the shovel
+cannot blast). Inside the warehouse the walls turn see-through so the camera can show
+the bins, counter and bench.
 
 ## Tech
 
 - [Three.js](https://threejs.org/) (`0.187`) with Vite.
-- Chunked voxel meshing (4×4 columns, only visible faces, per-block colour plus a light
-  block texture), so digging rebuilds just a few small meshes.
+- Chunked voxel meshing (4×4 columns, only visible faces, per-block colour, a six-tile
+  canvas texture atlas and vertex ambient occlusion), so digging rebuilds just a few small meshes.
 - All sound is synthesized with the Web Audio API — digging, rock cracks, ore pings,
-  footsteps, oxygen hiss, heat rumble, storage thud, coins and wind. **No music.**
-- Total first load is about **160 KB gzipped** (JS + CSS + HTML); the only external request
+  footsteps, landings, rope creak/slide, climbing, layer whooshes, oxygen hiss, heat rumble,
+  storage thud, coins and wind. **No music.**
+- Total first load is about **185 KB gzipped** (JS + CSS + HTML); the only external request
   is the CrazyGames SDK script.
+- Props are either instanced (grass, flowers) or plain meshes in one group, so the extra
+  scenery adds only a few draw calls.
 
 ## Run locally
 
@@ -97,11 +139,16 @@ already uses `base: './'`, so no path changes are needed.
 index.html            HUD, start screen, modals, SDK script
 src/main.js           game loop, input, economy, survival, camera
 src/terrain.js        voxel data, ore generation, chunk meshing, digging
-src/player.js         blocky miner model, movement, collisions, jet boost
-src/world.js          sky, ground, warehouse, counter, bench, scenery
-src/particles.js      pooled instanced dig particles
+src/player.js         blocky miner model, movement, collisions, jet, rope pose
+src/world.js          sky, ground, warehouse, bins, counter, bench, timber frames, depth mood,
+                      windmill, water tower, conveyor, birds, fence, pebbles
+src/rope.js           rappel ropes, anchor props, climb/slide attach logic
+src/icons.js          inline SVG item icons for every material
+src/pickups.js        floating +1 icon chips
+src/particles.js      pooled instanced debris, dust, sparks and embers
 src/audio.js          synthesized SFX and ambience
 src/ui.js             HUD, prompts, toasts, panels, touch controls
+src/util.js           clamp/damp tween helpers
 src/crazygames.js     guarded SDK v3 wrapper
 src/save.js           localStorage save helpers
 src/data.js           blocks, layers, ore tables, upgrades

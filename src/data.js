@@ -21,6 +21,8 @@ export const BLOCK = {
   DIAMOND: 13,
   GEODE: 14,
   SULFUR: 15,
+  CACHE: 16,
+  GAS: 17,
 };
 
 export const BLOCKS = {
@@ -39,6 +41,8 @@ export const BLOCKS = {
   [BLOCK.DIAMOND]: { key: 'diamond', name: 'Diamond', color: 0x53e6ea, value: 850, hard: 4.4, glow: true, layer: 4 },
   [BLOCK.GEODE]: { key: 'geode', name: 'Geode Formation', color: 0x8fb2d6, value: 300, hard: 2.2, glow: true, layer: 2 },
   [BLOCK.SULFUR]: { key: 'sulfur', name: 'Sulfur Crystal', color: 0xe3d24a, value: 90, hard: 2.6, glow: true, layer: 4 },
+  [BLOCK.CACHE]: { key: 'cache', name: 'Supply Cache', color: 0xd9a54a, value: 0, hard: 0.9, glow: true, layer: 0, cache: true },
+  [BLOCK.GAS]: { key: 'gas', name: 'Gas Pocket', color: 0x6fd08a, value: 0, hard: 0.9, glow: true, layer: 0, gas: true },
 };
 
 export const LAYERS = [
@@ -71,13 +75,62 @@ export const ORE_SPAWNS = [
 ];
 
 export const UPGRADES = [
-  { id: 'power', name: 'Shovel & Drill Power', desc: 'Unlock harder layers and dig faster.', base: 150, growth: 2.55, max: 6, icon: '⛏' },
+  { id: 'power', name: 'Pick Power', desc: 'Unlocks harder layers. Tool speed comes from the tool.', base: 150, growth: 2.55, max: 6, icon: '⛏' },
   { id: 'bag', name: 'Backpack Size', desc: '+10 material slots per level.', base: 120, growth: 2.5, max: 6, icon: '🎒' },
   { id: 'oxygen', name: 'Oxygen Tank', desc: '+25 max oxygen per level.', base: 140, growth: 2.55, max: 6, icon: '◍' },
   { id: 'heat', name: 'Heat Protection', desc: 'Pushes the heat zone deeper.', base: 180, growth: 2.6, max: 6, icon: '✷' },
-  { id: 'boost', name: 'Rope & Jet Boost', desc: '+1s lift fuel per level.', base: 160, growth: 2.55, max: 6, icon: '↑' },
+  { id: 'boost', name: 'Jetpack Fuel', desc: 'Longer lift and a faster rope climb. Jet goes up, rope goes down.', base: 160, growth: 2.55, max: 6, icon: '↑' },
   { id: 'storage', name: 'Warehouse Storage', desc: '+150 storage per level.', base: 100, growth: 2.5, max: 6, icon: '▦' },
 ];
+
+// Tools are bought and swapped at the bench. speed = dig rate multiplier,
+// blast = extra blocks a charged swing breaks. Power still gates the layers.
+export const TOOLS = [
+  {
+    id: 'shovel',
+    name: 'Steel Shovel',
+    tier: 1,
+    cost: 0,
+    speed: 1,
+    blast: 0,
+    icon: '◣',
+    desc: 'Fast on soil. No blast — good for a straight shaft.',
+  },
+  {
+    id: 'pick',
+    name: 'Iron Pickaxe',
+    tier: 2,
+    cost: 650,
+    speed: 1.4,
+    blast: 1,
+    icon: '⛏',
+    desc: '+40% dig speed. Charged hit breaks 1 extra block.',
+  },
+  {
+    id: 'drill',
+    name: 'Power Drill',
+    tier: 3,
+    cost: 3200,
+    speed: 1.9,
+    blast: 3,
+    icon: '◉',
+    desc: '+90% dig speed. Charged hit breaks 3 extra blocks.',
+  },
+  {
+    id: 'jack',
+    name: 'Thermal Jack',
+    tier: 4,
+    cost: 11000,
+    speed: 2.6,
+    blast: 4,
+    icon: '⚡',
+    desc: '+160% dig speed. Charged hit clears a 4-block pocket.',
+  },
+];
+
+export function toolById(id) {
+  return TOOLS.find((t) => t.id === id) || null;
+}
 
 export const DEMAND_POOL = ['silver', 'gold', 'amethyst', 'ruby', 'diamond', 'geode', 'fossil'];
 

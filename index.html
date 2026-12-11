@@ -23,6 +23,12 @@
           <span class="sub">BEST <b id="bestVal">0</b>m</span>
         </div>
         <div class="grow"></div>
+        <button id="toolBtn" class="iconbtn tool" title="Tools and upgrades" aria-label="Open the upgrade bench">
+          <span class="toolGlyph">⛏</span><span id="toolName">SHOVEL</span>
+        </button>
+        <button id="bagBtn" class="iconbtn bag" title="Backpack (I)" aria-label="Open backpack">
+          <span class="bagGlyph">▤</span><span id="bagCount">0/20</span>
+        </button>
         <button id="muteBtn" class="iconbtn" title="Mute audio" aria-label="Mute audio">SOUND ON</button>
       </div>
 
@@ -40,7 +46,7 @@
           <div class="bar"><i id="bagbar"></i></div>
         </div>
         <div class="vital" id="boostv">
-          <div class="vhead"><span>BOOST</span><b id="boostvTxt">100%</b></div>
+          <div class="vhead"><span>JET FUEL</span><b id="boostvTxt">100%</b></div>
           <div class="bar"><i id="boostbar"></i></div>
         </div>
       </div>
@@ -54,12 +60,18 @@
         <div class="digrow"><span>DIGGING</span><div class="digbar"><i id="digbar"></i></div><b id="digpct">0%</b></div>
       </div>
 
+      <div id="layerBanner"><b>TOPSOIL</b><span></span></div>
+      <div id="ropehint" class="hidden"><b>SHIFT</b> slide down · <b>SPACE</b> climb · rope is free</div>
+
       <div id="toasts"></div>
+      <div id="pickups"></div>
+      <div id="grade"></div>
 
       <div id="touchpad" class="hidden">
         <div id="stick"><i id="stickKnob"></i></div>
         <div class="touchbtns">
           <button id="btnInteract" class="tbtn small hidden">USE</button>
+          <button id="btnRope" class="tbtn small rope hidden">ROPE</button>
           <button id="btnJump" class="tbtn">JUMP</button>
           <button id="btnDig" class="tbtn dig">DIG</button>
         </div>
@@ -72,11 +84,13 @@
           <p class="tag">One plot. Five layers. A warehouse full of ore.</p>
           <button id="playBtn">PLAY</button>
           <div class="controls desk">
-            <span><b>WASD</b> move</span><span><b>MOUSE</b> look</span><span><b>HOLD CLICK</b> dig</span>
-            <span><b>SPACE</b> jump / jet</span><span><b>E</b> use</span><span><b>M</b> mute</span>
+            <span><b>WASD</b> move</span><span><b>MOUSE</b> look</span><span><b>HOLD CLICK</b> dig · hold longer = wider blast</span>
+            <span><b>SPACE</b> jump · hold = jet lift (fuel)</span><span><b>SHIFT</b> rope: slide down (free)</span>
+            <span><b>E</b> use</span><span><b>I</b> backpack</span><span><b>M</b> mute</span>
           </div>
           <div class="controls mob">
-            <span><b>JOYSTICK</b> move</span><span><b>DRAG</b> look</span><span><b>HOLD DIG</b> mine</span><span><b>JUMP</b> jet</span>
+            <span><b>JOYSTICK</b> move</span><span><b>DRAG</b> look</span><span><b>HOLD DIG</b> mine · hold = blast</span>
+            <span><b>JUMP</b> jump / jet lift</span><span><b>ROPE</b> slide down</span><span><b>BAG</b> items</span>
           </div>
           <button id="resetLink" class="linkbtn">RESET PROGRESS</button>
         </div>
@@ -94,6 +108,7 @@
         </div>
       </div>
 
+      <div id="runCard" class="hidden"></div>
       <div id="flash"></div>
     </div>
 

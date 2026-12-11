@@ -45,6 +45,16 @@ export class UI {
       btnInteract: $('btnInteract'),
       resumeHint: $('resumeHint'),
       flash: $('flash'),
+      bagBtn: $('bagBtn'),
+      bagCount: $('bagCount'),
+      pickups: $('pickups'),
+      layerBanner: $('layerBanner'),
+      ropehint: $('ropehint'),
+      btnRope: $('btnRope'),
+      grade: $('grade'),
+      runCard: $('runCard'),
+      toolBtn: $('toolBtn'),
+      toolName: $('toolName'),
     };
 
     this.handlers = {};
@@ -52,11 +62,13 @@ export class UI {
     if (new URLSearchParams(window.location.search).has('touch')) this.isTouch = true;
     this.digHold = false;
     this.jumpHold = false;
+    this.ropeHold = false;
     this.moveX = 0;
     this.moveY = 0;
     this.panelOpen = false;
     this._cache = {};
     this.el.ui.classList.add('hud-hidden');
+    if (this.el.runCard) this.el.runCard.addEventListener('click', () => this.hideRun());
     this._bind();
   }
 
@@ -70,6 +82,14 @@ export class UI {
     this.el.muteBtn.addEventListener('click', () => {
       if (this.handlers.onMute) this.handlers.onMute();
     });
+    this.el.bagBtn.addEventListener('click', () => {
+      if (this.handlers.onBag) this.handlers.onBag();
+    });
+    if (this.el.toolBtn) {
+      this.el.toolBtn.addEventListener('click', () => {
+        if (this.handlers.onBench) this.handlers.onBench();
+      });
+    }
     this.el.modalClose.addEventListener('click', () => {
       if (this.handlers.onClosePanel) this.handlers.onClosePanel();
     });
@@ -90,6 +110,29 @@ export class UI {
       }
       if (e.target.closest('#bonusAd')) {
         if (this.handlers.onBonusAd) this.handlers.onBonusAd();
+        return;
+      }
+      const sell = e.target.closest('[data-sell]');
+      if (sell) {
+        if (this.handlers.onSellRow) this.handlers.onSellRow(sell.dataset.sell);
+        return;
+      }
+      if (e.target.closest('#acceptContract')) {
+        if (this.handlers.onAcceptContract) this.handlers.onAcceptContract();
+        return;
+      }
+      if (e.target.closest('#fulfillContract')) {
+        if (this.handlers.onFulfillContract) this.handlers.onFulfillContract();
+        return;
+      }
+      const buyTool = e.target.closest('[data-buytool]');
+      if (buyTool) {
+        if (this.handlers.onBuyTool) this.handlers.onBuyTool(buyTool.dataset.buytool);
+        return;
+      }
+      const equipTool = e.target.closest('[data-equip]');
+      if (equipTool) {
+        if (this.handlers.onEquipTool) this.handlers.onEquipTool(equipTool.dataset.equip);
         return;
       }
     });
@@ -165,9 +208,23 @@ export class UI {
       if (this.handlers.onInteract) this.handlers.onInteract();
     });
 
+    const ropeDown = (e) => {
+      e.preventDefault();
+      this.ropeHold = true;
+    };
+    const ropeUp = (e) => {
+      if (e) e.preventDefault();
+      this.ropeHold = false;
+    };
+    this.el.btnRope.addEventListener('pointerdown', ropeDown);
+    this.el.btnRope.addEventListener('pointerup', ropeUp);
+    this.el.btnRope.addEventListener('pointercancel', ropeUp);
+    this.el.btnRope.addEventListener('pointerleave', ropeUp);
+
     window.addEventListener('pointerup', () => {
       this.digHold = false;
       this.jumpHold = false;
+      this.ropeHold = false;
     });
   }
 
@@ -177,6 +234,33 @@ export class UI {
 
   setHudHidden(hidden) {
     this.el.ui.classList.toggle('hud-hidden', hidden);
+  }
+
+  setBag(count, cap) {
+    const text = count + '/' + cap;
+    if (this._cache.bag === text) return;
+    this._cache.bag = text;
+    this.el.bagCount.textContent = text;
+  }
+
+  setRope(on) {
+    this.el.ropehint.classList.toggle('hidden', !on || this.isTouch);
+    this.el.btnRope.classList.toggle('hidden', !on || !this.isTouch);
+    if (!on) this.ropeHold = false;
+  }
+
+  setGrade(kind) {
+    if (this._cache.grade === kind) return;
+    this._cache.grade = kind;
+    this.el.grade.className = kind || '';
+  }
+
+  layerBanner(name, sub) {
+    this.el.layerBanner.querySelector('b').textContent = name;
+    this.el.layerBanner.querySelector('span').textContent = sub || '';
+    this.el.layerBanner.classList.add('show');
+    clearTimeout(this._bannerTimer);
+    this._bannerTimer = setTimeout(() => this.el.layerBanner.classList.remove('show'), 2400);
   }
 
   setMuteLabel(muted) {
@@ -239,10 +323,52 @@ export class UI {
     this.el.digwrap.classList.toggle('show', show);
   }
 
-  setDig(pct) {
+  setDig(pct, charged = false) {
     const p = Math.max(0, Math.min(100, pct));
     this.el.digbar.style.width = p + '%';
     this.el.digpct.textContent = Math.round(p) + '%';
+    this.el.digwrap.classList.toggle('charged', Boolean(charged));
+  }
+
+  // Quick pulse on the dig bar for every tool strike.
+  digHit() {
+    const el = this.el.digwrap;
+    if (!el) return;
+    el.classList.remove('hit');
+    void el.offsetWidth;
+    el.classList.add('hit');
+  }
+
+  setTool(name) {
+    if (!this.el.toolName) return;
+    if (this._cache.tool === name) return;
+    this._cache.tool = name;
+    this.el.toolName.textContent = name.toUpperCase();
+  }
+
+  showRun(data) {
+    if (!this.el.runCard) return;
+    const rows = [
+      ['DEPTH', data.depth + ' m'],
+      ['BEST ORE', data.topName + ' ×' + data.topCount],
+      ['EARNED', '$' + fmt(data.cash)],
+      ['BLOCKS', String(data.dug)],
+    ];
+    this.el.runCard.innerHTML = `<div class="runKicker">RUN SUMMARY</div>
+      <div class="runGrid">${rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+      <div class="runHint">CLICK TO CLOSE</div>`;
+    this.el.runCard.classList.remove('hidden');
+    this.el.digwrap.classList.remove('charged');
+    requestAnimationFrame(() => this.el.runCard.classList.add('show'));
+    clearTimeout(this._runTimer);
+    this._runTimer = setTimeout(() => this.hideRun(), 7000);
+  }
+
+  hideRun() {
+    if (!this.el.runCard) return;
+    this.el.runCard.classList.remove('show');
+    clearTimeout(this._runTimer);
+    this._runTimer = setTimeout(() => this.el.runCard.classList.add('hidden'), 320);
   }
 
   setPrompt(html, clickable = false) {
